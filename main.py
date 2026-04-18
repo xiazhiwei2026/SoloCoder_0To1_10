@@ -3,6 +3,12 @@ from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageTk, ImageFilter
 import numpy as np
 
+try:
+    from PIL.Image import Resampling
+    LANCZOS = Resampling.LANCZOS
+except ImportError:
+    LANCZOS = Image.LANCZOS
+
 
 class MultiResolutionEnhancer:
     def __init__(self):
@@ -35,7 +41,7 @@ class MultiResolutionEnhancer:
         width, height = image.size
         new_width = width // 2
         new_height = height // 2
-        return image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+        return image.resize((new_width, new_height), LANCZOS)
 
     def upsample(self, image, target_size=None):
         if isinstance(image, np.ndarray):
@@ -60,7 +66,7 @@ class MultiResolutionEnhancer:
             width, height = pil_img.size
             target_size = (width * 2, height * 2)
         
-        upsampled = pil_img.resize(target_size, Image.Resampling.LANCZOS)
+        upsampled = pil_img.resize(target_size, LANCZOS)
         
         if isinstance(image, np.ndarray) and image.dtype in [np.float32, np.float64]:
             upsampled_arr = np.array(upsampled, dtype=np.float32)
@@ -311,7 +317,7 @@ class ImageEnhancerApp:
             new_height = 1
         
         try:
-            display_image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+            display_image = image.resize((new_width, new_height), LANCZOS)
         except:
             display_image = image.resize((new_width, new_height), Image.ANTIALIAS)
         
